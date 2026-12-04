@@ -292,8 +292,36 @@ private struct SourceFields: View {
 				NXDNIDField(src: src)
 			case .echolink:
 				TextField("Location", text: $src.location)
+			case .p25:
+				if let p25Note {
+					Text(p25Note).font(.caption).foregroundStyle(.secondary)
+				}
 			default:
 				EmptyView()
+			}
+		}
+		.onChange(of: src.codecId.sourceId) { _, number in
+			guard src.codecId.codec == .p25 else { return }
+			findP25Host(number)
+		}
+	}
+
+	@State private var p25Note: String?
+
+	/// A P25 reflector is chosen by host and port only: follow the number.
+	private func findP25Host(_ number: String) {
+		guard let n = Int(number.trimmingCharacters(in: .whitespaces)) else {
+			p25Note = nil
+			return
+		}
+		P25Hosts.shared.lookup(n) { found in
+			guard src.codecId.sourceId.trimmingCharacters(in: .whitespaces) == number.trimmingCharacters(in: .whitespaces) else { return }
+			if let found {
+				src.host = found.host
+				src.port = found.port
+				p25Note = "Reflector \(n) is \(found.host):\(found.port) (Pi-Star P25 list)."
+			} else {
+				p25Note = "Reflector \(n) is not in the Pi-Star P25 list; set Host and Port yourself."
 			}
 		}
 	}

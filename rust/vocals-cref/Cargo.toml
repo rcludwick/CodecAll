@@ -1,0 +1,16 @@
+[package]
+name = "vocals-cref"
+description = "The C vocals library, linked for differential tests of the Rust port"
+version.workspace = true
+edition.workspace = true
+publish = false
+build = "build.rs"
+links = "vocals_cref"
+
+[dependencies]
+# The C library's *_tables.c are NOT compiled here: their symbols come from
+# the vocals crate's copy, so both sides read the very same tables.
+vocals = { path = "../vocals", features = ["hr"] }
+
+[build-dependencies]
+cc = "1"

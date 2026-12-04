@@ -1,0 +1,16 @@
+[package]
+name = "vocals"
+description = "Clean-room multiband-excitation vocoder (Rust port; data tables shared with the C library)"
+version.workspace = true
+edition.workspace = true
+build = "build.rs"
+links = "vocals_tables"
+
+[features]
+default = []
+# AMBE+2-compatible half-rate frame (US 8,359,197, in force in the US until
+# ~2028-05-20; see docs/PATENTS.md). Mirrors `make HR=1`.
+hr = []
+
+[build-dependencies]
+cc = "1"
